@@ -17,14 +17,14 @@
       this.obstacles = [];
       this.crackLines = [];
       this.time = 0;
-      this.collisionCount = 0;
+      this.collisionCount = 0; // Total obstacle & crack hits
     }
 
     reset() {
       this.obstacles = [];
       this.crackLines = [];
       this.time = 0;
-      this.collisionCount = 0;
+      this.collisionCount = 0; // Total obstacle & crack hits
     }
 
     _syncObstacles(bounds, baffleCount = 2) {
