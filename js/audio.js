@@ -66,7 +66,7 @@
       osc.stop(now + duration);
     }
 
-    playClick() {
+    playClick() { // UI click feedback
       this._tone(520, 0.05, "triangle", 0.05, 320);
     }
 
