@@ -14,6 +14,8 @@ Ceramic Rheostat/
 │   ├── engine.js   # Fixed-timestep game loop, layer pipeline, input, and telemetry
 │   ├── state.js    # GameStateManager FSM (menu, playing, paused, victory, gameover)
 │   ├── kiln.js     # 2D pottery kiln background (bricks, coils, industrial details)
+│   ├── conveyor.js # Kiln conveyor belt & ceramic vessels driven by resistance
+│   ├── rheostat.js # Two-node kiln-glaze rheostat with adjustable coil resistance
 │   └── main.js     # Scene initialization, thermal state ramp, HUD, and overlays
 └── README.md
 ```

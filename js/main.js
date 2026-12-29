@@ -60,6 +60,8 @@
     levelId: "bisque",
     heatLevel: 0.35,
     targetHeat: 0.35,
+    coilResistance: 27.3,
+    conveyorSpeed: 70,
     temperatureC: Math.round(AMBIENT_TEMP_C + (MAX_TEMP_C - AMBIENT_TEMP_C) * 0.35),
     firingProgress: 0,
     overheatTimer: 0,
@@ -72,12 +74,19 @@
 
   const stateManager = new window.GameStateManager(STATES.MENU);
   const kiln = new window.KilnBackground();
+  const conveyor = new window.KilnConveyor();
+  const rheostat = new window.CeramicRheostat({ initialWiper: 0.45 });
   let engine = null;
 
   function resetSession() {
-    gameState.heatLevel = 0.25;
-    gameState.targetHeat = 0.45;
-    gameState.temperatureC = Math.round(AMBIENT_TEMP_C + (MAX_TEMP_C - AMBIENT_TEMP_C) * 0.25);
+    rheostat.setWiper(0.45);
+    conveyor.reset();
+    const initialHeat = rheostat.getHeatOutput();
+    gameState.heatLevel = initialHeat * 0.55;
+    gameState.targetHeat = initialHeat;
+    gameState.coilResistance = rheostat.getCoilResistance();
+    gameState.conveyorSpeed = rheostat.getConveyorSpeedPxPerSec();
+    gameState.temperatureC = Math.round(AMBIENT_TEMP_C + (MAX_TEMP_C - AMBIENT_TEMP_C) * gameState.heatLevel);
     gameState.firingProgress = 0;
     gameState.overheatTimer = 0;
   }
@@ -190,14 +199,18 @@
     onFixedUpdate: (dt) => {
       if (!stateManager.is(STATES.PLAYING)) return;
 
-      // Keyboard target heat adjustment (ArrowUp/W, ArrowDown/S)
+      // Keyboard target heat adjustment (ArrowUp/W, ArrowDown/S) synced with rheostat wiper
       const rampRate = 0.55;
       if (engine.input.keys.has("ArrowUp") || engine.input.keys.has("KeyW")) {
-        gameState.targetHeat = Math.min(1, gameState.targetHeat + rampRate * dt);
+        rheostat.setWiper(rheostat.getWiper() + rampRate * dt);
       }
       if (engine.input.keys.has("ArrowDown") || engine.input.keys.has("KeyS")) {
-        gameState.targetHeat = Math.max(0, gameState.targetHeat - rampRate * dt);
+        rheostat.setWiper(rheostat.getWiper() - rampRate * dt);
       }
+      gameState.targetHeat = rheostat.getHeatOutput();
+      gameState.coilResistance = rheostat.getCoilResistance();
+      gameState.conveyorSpeed = rheostat.getConveyorSpeedPxPerSec();
+      conveyor.update(dt, gameState.conveyorSpeed);
 
       // Smooth kiln thermal inertia in fixed-step time
       const diff = gameState.targetHeat - gameState.heatLevel;
@@ -284,10 +297,10 @@
     0
   );
 
-  // Layer 10: Main interactive chamber playfield slot
+  // Layer 10: Main interactive chamber playfield slot & conveyor belt
   engine.addLayer(
     "world",
-    (_ctx, metrics) => {
+    (ctx, metrics) => {
       const L = kiln.getLayout(metrics.width, metrics.height);
       gameState.chamberBounds = {
         left: L.chamberLeft,
@@ -298,8 +311,21 @@
         height: L.chamberBottomY - L.chamberCrownY,
         centerX: L.cx,
       };
+      if (!stateManager.is(STATES.MENU)) {
+        conveyor.render(ctx, gameState.chamberBounds, gameState.heatLevel);
+      }
     },
     10
+  );
+
+  // Layer 20: Interactive two-node kiln-glaze rheostat
+  engine.addLayer(
+    "rheostat",
+    (ctx, metrics) => {
+      if (stateManager.is(STATES.MENU)) return;
+      rheostat.render(ctx, metrics);
+    },
+    20
   );
 
   // Layer 30: Diegetic thermal & firing progress HUD pill
@@ -343,7 +369,7 @@
       ctx.textAlign = "right";
       ctx.fillStyle = "#e2e8f0";
       ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText(`${Math.round(gameState.heatLevel * 100)}% PWR`, x + boxW - 11, y + 32);
+      ctx.fillText(`${Math.round(gameState.conveyorSpeed)} px/s`, x + boxW - 11, y + 32);
     },
     30
   );
@@ -472,6 +498,42 @@
     debugBtn.addEventListener("click", toggleDebug);
   }
 
+  canvasEl.addEventListener("pointerdown", (event) => {
+    if (!stateManager.is(STATES.PLAYING)) return;
+    const pos = responsiveCanvas.screenToCanvas(event);
+    if (rheostat.handlePointerDown(pos.x, pos.y)) {
+      gameState.targetHeat = rheostat.getHeatOutput();
+      gameState.coilResistance = rheostat.getCoilResistance();
+      gameState.conveyorSpeed = rheostat.getConveyorSpeedPxPerSec();
+      conveyor.update(dt, gameState.conveyorSpeed);
+      canvasEl.style.cursor = "grabbing";
+      engine.renderNow();
+    }
+  });
+
+  canvasEl.addEventListener("pointermove", (event) => {
+    if (!stateManager.is(STATES.PLAYING)) {
+      canvasEl.style.cursor = "default";
+      return;
+    }
+    const pos = responsiveCanvas.screenToCanvas(event);
+    const changed = rheostat.handlePointerMove(pos.x, pos.y);
+    canvasEl.style.cursor = rheostat.dragging ? "grabbing" : rheostat.hovered ? "grab" : "default";
+    if (changed) {
+      gameState.targetHeat = rheostat.getHeatOutput();
+      gameState.coilResistance = rheostat.getCoilResistance();
+      gameState.conveyorSpeed = rheostat.getConveyorSpeedPxPerSec();
+      conveyor.update(dt, gameState.conveyorSpeed);
+      engine.renderNow();
+    }
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (rheostat.handlePointerUp()) {
+      canvasEl.style.cursor = rheostat.hovered ? "grab" : "default";
+    }
+  });
+
   window.addEventListener("keydown", (event) => {
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -521,6 +583,7 @@
 
   window.rheostatCanvas = responsiveCanvas;
   window.kilnBackground = kiln;
+  window.ceramicRheostat = rheostat;
   window.gameEngine = engine;
   window.gameState = gameState;
   window.gameStateManager = stateManager;
