@@ -13,8 +13,16 @@
         <h1>Ceramic Rheostat</h1>
         <p class="subtitle">Interactive HTML5 Canvas Workspace</p>
       </div>
-      <div class="metrics" id="canvas-metrics" aria-live="polite">
-        -- &times; -- px
+      <div class="header-controls">
+        <button type="button" class="ctrl-btn" id="btn-toggle-loop" aria-pressed="false">
+          Pause
+        </button>
+        <button type="button" class="ctrl-btn" id="btn-toggle-debug" aria-pressed="false">
+          Debug
+        </button>
+        <div class="metrics" id="canvas-metrics" aria-live="polite">
+          -- &times; -- px
+        </div>
       </div>
     </header>
 
@@ -27,11 +35,64 @@
         >
           Your browser does not support the HTML5 canvas element.
         </canvas>
+
+        <div class="state-overlay" id="state-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+          <div class="overlay-card">
+            <span class="overlay-badge" id="overlay-badge">KILN READY</span>
+            <h2 class="overlay-title" id="overlay-title">Ceramic Rheostat</h2>
+            <p class="overlay-desc" id="overlay-desc">
+              Regulate the kiln heating coils to fire your ceramic piece without overheating.
+            </p>
+
+            <div class="menu-section" id="menu-instructions">
+              <h3 class="menu-heading">How to Play</h3>
+              <ul class="instructions-list">
+                <li>Use <strong>↑ / ↓</strong> or <strong>W / S</strong> to adjust rheostat power.</li>
+                <li>Hold chamber temperature inside the target firing band to reach <strong>100%</strong>.</li>
+                <li>Avoid sustained overheating above the safety limit or the vessel cracks.</li>
+              </ul>
+            </div>
+
+            <div class="menu-section" id="level-selector" role="radiogroup" aria-label="Select Firing Level">
+              <h3 class="menu-heading">Select Firing Level</h3>
+              <div class="level-grid" id="level-grid">
+                <button type="button" class="level-btn is-selected" data-level="bisque" aria-checked="true" role="radio">
+                  <span class="level-name">1. Bisque Fire</span>
+                  <span class="level-meta">700–950°C • Easy</span>
+                </button>
+                <button type="button" class="level-btn" data-level="stoneware" aria-checked="false" role="radio">
+                  <span class="level-name">2. Stoneware</span>
+                  <span class="level-meta">850–1080°C • Medium</span>
+                </button>
+                <button type="button" class="level-btn" data-level="porcelain" aria-checked="false" role="radio">
+                  <span class="level-name">3. Porcelain</span>
+                  <span class="level-meta">980–1160°C • Hard</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overlay-stats" id="overlay-stats" hidden></div>
+            <div class="overlay-actions" id="overlay-actions">
+              <button type="button" class="overlay-btn primary" id="btn-overlay-primary">
+                Start Firing
+              </button>
+              <button type="button" class="overlay-btn secondary" id="btn-overlay-restart" hidden>
+                Restart
+              </button>
+              <button type="button" class="overlay-btn secondary" id="btn-overlay-secondary" hidden>
+                Main Menu
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
 
   <script src="js/canvas.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/kiln.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>

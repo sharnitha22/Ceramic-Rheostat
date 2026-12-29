@@ -10,8 +10,11 @@ Ceramic Rheostat/
 ├── css/
 │   └── styles.css  # Responsive layout, theme tokens, and mobile styling
 ├── js/
-│   ├── canvas.js   # ResponsiveCanvas controller (ResizeObserver + DPR scaling)
-│   └── main.js     # Scene initialization and baseline grid/status rendering
+│   ├── canvas.js   # ResponsiveCanvas controller (DPR + design-space scaling)
+│   ├── engine.js   # Fixed-timestep game loop, layer pipeline, input, and telemetry
+│   ├── state.js    # GameStateManager FSM (menu, playing, paused, victory, gameover)
+│   ├── kiln.js     # 2D pottery kiln background (bricks, coils, industrial details)
+│   └── main.js     # Scene initialization, thermal state ramp, HUD, and overlays
 └── README.md
 ```
 
