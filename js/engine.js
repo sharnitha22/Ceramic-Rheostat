@@ -27,7 +27,7 @@
       this.surface = responsiveCanvas;
       this.canvas = responsiveCanvas.canvas;
 
-      this.fixedStep = options.fixedStep ?? 1 / 60;
+      this.fixedStep = options.fixedStep ?? 1 / 60; // 60 Hz simulation step
       this.maxDelta = options.maxDelta ?? 0.05;
       this.maxSubSteps = options.maxSubSteps ?? 5;
       this.reducedMotion = Boolean(options.reducedMotion);
