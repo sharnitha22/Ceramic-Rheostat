@@ -20,7 +20,7 @@
   if (!canvasEl) return;
 
   const STATES = window.GAME_STATES;
-  const AMBIENT_TEMP_C = 24;
+  const AMBIENT_TEMP_C = 24; // Room temperature baseline
   const MAX_TEMP_C = 1250;
 
   const LEVELS = {
@@ -36,7 +36,7 @@
       baffleCount: 1,
       targetFiredCount: 3,
       maxCrackedAllowed: 3,
-      introHint: "LEVEL 1: Fire 3 vessels & avoid the baffle (Drag N1↔N2 or ↑/↓)",
+      introHint: "LEVEL 1: Fire 3 vessels & avoid the baffle (Drag N1â†”N2 or â†‘/â†“)",
     },
     stoneware: {
       id: "stoneware",
@@ -120,7 +120,7 @@
 
   function updateMetricsBadge(metrics, fps) {
     if (!metricsEl) return;
-    const sizeText = `${metrics.width} × ${metrics.height} @ ${metrics.dpr}x`;
+    const sizeText = `${metrics.width} Ã— ${metrics.height} @ ${metrics.dpr}x`;
     const stateLabel = stateManager.currentState.toUpperCase();
     const fpsText = prefersReducedMotion
       ? "REDUCED"
@@ -129,7 +129,7 @@
         : fps > 0
           ? `${fps} FPS`
           : stateLabel;
-    metricsEl.textContent = `${sizeText} • ${fpsText}`;
+    metricsEl.textContent = `${sizeText} â€¢ ${fpsText}`;
   }
 
   function syncOverlay(state, payload = {}) {
@@ -160,9 +160,9 @@
       const level = getActiveLevel();
       overlayBadgeEl.textContent = "PAUSED";
       overlayTitleEl.textContent = "Firing Paused";
-      overlayDescEl.textContent = `Level: ${level.label} (${level.targetMinC}–${level.targetMaxC}°C)`;
+      overlayDescEl.textContent = `Level: ${level.label} (${level.targetMinC}â€“${level.targetMaxC}Â°C)`;
       overlayStatsEl.hidden = false;
-      overlayStatsEl.textContent = `Temp: ${gameState.temperatureC}°C  •  Progress: ${Math.round(gameState.firingProgress)}%`;
+      overlayStatsEl.textContent = `Temp: ${gameState.temperatureC}Â°C  â€¢  Progress: ${Math.round(gameState.firingProgress)}%`;
       primaryBtn.textContent = "Resume";
       if (restartBtn) restartBtn.hidden = false;
       secondaryBtn.textContent = "Main Menu";
@@ -174,7 +174,7 @@
       overlayDescEl.textContent =
         payload.reason || `${level.label} reached vitrification cleanly.`;
       overlayStatsEl.hidden = false;
-      overlayStatsEl.textContent = `Level: ${level.label}  •  Peak Temp: ${gameState.temperatureC}°C`;
+      overlayStatsEl.textContent = `Level: ${level.label}  â€¢  Peak Temp: ${gameState.temperatureC}Â°C`;
       primaryBtn.textContent = "Restart";
       if (restartBtn) restartBtn.hidden = true;
       secondaryBtn.textContent = "Main Menu";
@@ -186,7 +186,7 @@
       overlayDescEl.textContent =
         payload.reason || "Kiln temperature exceeded safe ceramic limits.";
       overlayStatsEl.hidden = false;
-      overlayStatsEl.textContent = `Level: ${level.label}  •  Temp: ${gameState.temperatureC}°C`;
+      overlayStatsEl.textContent = `Level: ${level.label}  â€¢  Temp: ${gameState.temperatureC}Â°C`;
       primaryBtn.textContent = "Restart";
       if (restartBtn) restartBtn.hidden = true;
       secondaryBtn.textContent = "Main Menu";
@@ -289,7 +289,7 @@
         gameState.overheatTimer += dt;
         if (gameState.overheatTimer >= level.overheatLimitSec) {
           stateManager.transition(STATES.GAME_OVER, {
-            reason: `Sustained overheat (${gameState.temperatureC}°C) cracked the ${level.label} piece.`,
+            reason: `Sustained overheat (${gameState.temperatureC}Â°C) cracked the ${level.label} piece.`,
           });
           return;
         }
@@ -458,7 +458,7 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#fb923c";
       ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText(`${gameState.coilResistance.toFixed(1)} Ω`, x + 11, y + 34);
+      ctx.fillText(`${gameState.coilResistance.toFixed(1)} Î©`, x + 11, y + 34);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#e2e8f0";
@@ -467,7 +467,7 @@
       ctx.textAlign = "right";
       ctx.fillStyle =
         level.enableThermalCracks && gameState.temperatureC >= level.overheatTempC ? "#f87171" : "#fed7aa";
-      ctx.fillText(`${gameState.temperatureC}°C`, x + boxW - 11, y + 34);
+      ctx.fillText(`${gameState.temperatureC}Â°C`, x + boxW - 11, y + 34);
 
       // Row 3: Level Progress Bar
       const barX = x + 11;
@@ -487,7 +487,7 @@
 
       ctx.textAlign = "right";
       ctx.fillStyle = totalCracked > 0 ? "#fca5a5" : "#94a3b8";
-      ctx.fillText(`CRACKED: ${totalCracked}/${level.maxCrackedAllowed}  •  ${clampedPct}%`, x + boxW - 11, y + 73);
+      ctx.fillText(`CRACKED: ${totalCracked}/${level.maxCrackedAllowed}  â€¢  ${clampedPct}%`, x + boxW - 11, y + 73);
 
       ctx.restore();
 
@@ -544,7 +544,7 @@
       const lines = [
         `STATE: ${stateManager.currentState.toUpperCase()}  |  FPS: ${frame.fps}  |  RENDER: ${frame.frameMs.toFixed(2)} ms`,
         `DT: ${(frame.delta * 1000).toFixed(1)} ms  |  ALPHA: ${frame.alpha.toFixed(2)}  |  T: ${frame.elapsedTime.toFixed(1)} s`,
-        `CANVAS: ${metrics.width}×${metrics.height} @ ${metrics.dpr}x  |  SCALE: ${metrics.scale.toFixed(3)}`,
+        `CANVAS: ${metrics.width}Ã—${metrics.height} @ ${metrics.dpr}x  |  SCALE: ${metrics.scale.toFixed(3)}`,
         `HEAT: ${Math.round(gameState.heatLevel * 100)}% -> ${Math.round(gameState.targetHeat * 100)}%  |  FIRED: ${Math.round(gameState.firingProgress)}%`,
       ];
 
