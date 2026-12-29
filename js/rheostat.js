@@ -2,7 +2,7 @@
  * Two-node Kiln-Glaze Ceramic Rheostat with adjustable wire-wound coil resistance.
  * Node 1: Kiln Heating Coil terminal
  * Node 2: Glaze Load terminal
- * Dragging the ceramic wiper adjusts active coil resistance (2 Ω – 48 Ω),
+ * Dragging the ceramic wiper adjusts active coil resistance (2 Î© â€“ 48 Î©),
  * dynamically computing circuit current (A) and normalized heat output (0..1).
  */
 (function () {
@@ -35,7 +35,7 @@
      * @param {number} [options.initialWiper=0.45]
      */
     constructor(options = {}) {
-      this.supplyVolts = options.supplyVolts ?? 240;
+      this.supplyVolts = options.supplyVolts ?? 240; // Standard 240V kiln supply
       this.minResistance = options.minResistance ?? 2;
       this.maxResistance = options.maxResistance ?? 48;
       this.loadResistance = options.loadResistance ?? 14;
@@ -187,7 +187,7 @@
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#fb923c";
-      ctx.fillText(`${resistance.toFixed(1)} Ω  •  ${current.toFixed(1)} A`, b.x + b.w - 11, b.y + 13);
+      ctx.fillText(`${resistance.toFixed(1)} Î©  â€¢  ${current.toFixed(1)} A`, b.x + b.w - 11, b.y + 13);
 
       // Ceramic core cylinder behind windings
       const coreH = 14;
@@ -249,7 +249,7 @@
       ctx.fillStyle = "#64748b";
       ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = "center";
-      ctx.fillText("N1: KILN COIL  ↔  N2: GLAZE LOAD", b.x + b.w / 2, b.y + b.h - 11);
+      ctx.fillText("N1: KILN COIL  â†”  N2: GLAZE LOAD", b.x + b.w / 2, b.y + b.h - 11);
 
       ctx.restore();
     }
