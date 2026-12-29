@@ -30,7 +30,7 @@
       ];
       this.dragged = null;
       this.bridgeStability = 0;
-      this.bridgeFormed = false;
+      this.bridgeFormed = false; // True when stability >= 0.85
     }
 
     reset() {
@@ -38,7 +38,7 @@
       this.blocks[1].normX = 0.75;
       this.dragged = null;
       this.bridgeStability = 0;
-      this.bridgeFormed = false;
+      this.bridgeFormed = false; // True when stability >= 0.85
     }
 
     /**
