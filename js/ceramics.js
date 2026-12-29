@@ -96,7 +96,7 @@
 
         // Thermal firing state per ceramic object
         if (level && item.status !== "cracked") {
-          if (temperatureC >= level.overheatTempC) {
+          if (level.enableThermalCracks && temperatureC >= level.overheatTempC) {
             item.status = "cracked";
           } else if (temperatureC >= level.targetMinC && temperatureC <= level.targetMaxC) {
             item.status = "firing";
@@ -136,7 +136,22 @@
     handlePointerMove(px, bounds) {
       if (!this.draggedItem || !bounds) return false;
       const belt = this._getBeltRect(bounds);
-      this.draggedItem.x = clamp(px, belt.left, belt.right);
+      let nextX = clamp(px, belt.left, belt.right);
+
+      // Collision prevention: keep dragged vessel spaced from neighbors
+      for (const other of this.items) {
+        if (other === this.draggedItem) continue;
+        const dx = nextX - other.x;
+        if (Math.abs(dx) < this.minSpacingPx * 0.65) {
+          nextX = clamp(
+            other.x + (dx >= 0 ? this.minSpacingPx * 0.65 : -this.minSpacingPx * 0.65),
+            belt.left,
+            belt.right
+          );
+        }
+      }
+
+      this.draggedItem.x = nextX;
       return true;
     }
 
