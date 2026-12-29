@@ -23,7 +23,7 @@ class ResponsiveCanvas {
     this.canvas = canvas;
     this.container = canvas.parentElement;
     this.ctx = canvas.getContext("2d");
-    this.maxDpr = options.maxDpr ?? 2;
+    this.maxDpr = options.maxDpr ?? 2; // Cap DPR at 2 for performance
     this.designWidth = options.designWidth ?? 1280;
     this.designHeight = options.designHeight ?? 720;
     this.scaleMode = options.scaleMode === "cover" ? "cover" : "contain";
