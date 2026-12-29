@@ -18,7 +18,7 @@
      */
     constructor(options = {}) {
       this.spawnIntervalSec = options.spawnIntervalSec ?? 2.4;
-      this.minSpacingPx = options.minSpacingPx ?? 68;
+      this.minSpacingPx = options.minSpacingPx ?? 70;
       this.maxItems = options.maxItems ?? 8;
 
       this.items = [];
