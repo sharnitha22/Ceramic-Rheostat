@@ -30,7 +30,7 @@
       this.rollerAngle = 0;
       this.speedPxPerSec = 0;
       this.targetSpeedPxPerSec = 0;
-      this.speedSmoothing = options.speedSmoothing ?? 6;
+      this.speedSmoothing = options.speedSmoothing ?? 6.5;
       this.speedMultiplier = options.speedMultiplier ?? 1;
     }
 
