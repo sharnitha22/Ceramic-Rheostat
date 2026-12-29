@@ -6,13 +6,13 @@
     constructor() {
       this.particles = [];
       this.shakeTime = 0;
-      this.shakeIntensity = 0;
+      this.shakeIntensity = 0; // Screen-shake amplitude in px
     }
 
     reset() {
       this.particles = [];
       this.shakeTime = 0;
-      this.shakeIntensity = 0;
+      this.shakeIntensity = 0; // Screen-shake amplitude in px
     }
 
     triggerShake(intensity = 5, duration = 0.22) {
@@ -44,7 +44,7 @@
     update(dt) {
       if (this.shakeTime > 0) {
         this.shakeTime = Math.max(0, this.shakeTime - dt);
-        if (this.shakeTime === 0) this.shakeIntensity = 0;
+        if (this.shakeTime === 0) this.shakeIntensity = 0; // Screen-shake amplitude in px
       }
 
       for (let i = this.particles.length - 1; i >= 0; i--) {
