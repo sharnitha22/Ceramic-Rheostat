@@ -185,7 +185,7 @@
       this._staticCtx = this._staticCanvas.getContext("2d");
       this._cacheKey = "";
       this._layout = null;
-      this._motes = this._createMotes(34);
+      this._motes = this._createMotes(36);
     }
 
     _createMotes(count) {
@@ -753,7 +753,7 @@
         ctx.font = '700 8px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("1250°C", boxX + boxW / 2, boxY + boxH * 0.72);
+        ctx.fillText("1250Â°C", boxX + boxW / 2, boxY + boxH * 0.72);
         ctx.fillStyle = "#7e8a9a";
         ctx.font = '600 7px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillText("240V AC", boxX + boxW / 2, boxY + boxH * 0.84);
