@@ -34,7 +34,7 @@
       }
 
       this.currentState = initialState;
-      this.previousState = null;
+      this.previousState = null; // Tracks last active state
       this.payload = {};
       this._listeners = new Set();
       this._enterHandlers = new Map();
